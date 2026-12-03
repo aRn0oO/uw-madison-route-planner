@@ -1,0 +1,129 @@
+# Design: Graph model
+
+Status: approved design, not built yet.
+Depends on: nothing. Build this feature first.
+
+## Problem
+
+The route planner needs an in-memory model of the campus. The model must store
+locations and walkable segments. A shortest-path search must be able to read the model
+quickly by location id.
+
+## Technical Plan
+
+The campus is a weighted, directed graph. The graph uses an adjacency list.
+
+- A node is a `Location`. A location is a building or an intersection.
+- An edge is a `PathSegment`. A segment is one walkable part of a path in one direction.
+- Each node has a `String` id. The graph uses `String` ids as keys in a `HashMap`. The
+  graph does not use integer indexes.
+- A segment stores measured values only: the distance in meters and the crossing delay in
+  seconds. The segment does not store a time.
+- The edge weight is the travel time in seconds. The search calculates the weight for a
+  given walking speed:
+  `travel time = distance_m / walkingSpeed + crossing_delay_s`.
+- The walking speed is a setting. The default speed is 1.4 m/s. The graph does not know
+  the walking speed.
+- The crossing delay belongs to the segment that crosses the street. The delay does not
+  belong to an intersection node. A route can pass through an intersection without a
+  crossing, and that route must not get the delay.
+- The graph stores directed edges only. The CSV loader adds two edges for a bidirectional
+  row. See `docs/design-csv-data-loader.md`.
+
+## Alternatives
+
+- **Adjacency matrix.** Rejected. A campus graph is sparse. Most nodes have 2 to 4
+  neighbors. A matrix uses O(V²) memory. Finding the neighbors of a node takes O(V) time.
+- **Integer indexes and arrays.** Rejected. Arrays are a little faster. However, they
+  need a second map from id to index, and ids are easier to read in a debugger and in
+  test output. With fewer than 100 nodes, speed does not matter.
+- **Crossing delay on the node.** Rejected. See the reason in the Technical Plan.
+- **Time stored on the segment at load time.** Rejected. A change to the walking speed
+  then means that the program must reload the graph.
+- **Undirected edges.** Rejected. Directed edges let a later version give the two
+  directions different delays without a change to the model.
+- **Latitude and longitude on each location.** Rejected for version 1. Routing uses the
+  measured distance, so the coordinates have no use yet.
+
+## Detailed Implementation
+
+### Project setup
+
+- Java 17 or later. The model uses Java records.
+- Maven with JUnit 5. `mvn test` runs all tests.
+- One package: `routeplanner`.
+- Main source files go in `src/main/java/routeplanner/`.
+- Test source files go in `src/test/java/routeplanner/`.
+- Test data files go in `src/test/resources/`.
+- No frameworks and no CSV library. The code uses only the Java standard library.
+
+### Ownership
+
+The project owner implements the `CampusGraph` methods as CS 400 practice. Claude writes
+the records `Location` and `PathSegment`, the enum `LocationType` and the tests.
+
+### `LocationType` (enum)
+
+Two values: `BUILDING` and `INTERSECTION`.
+
+### `Location` (record)
+
+| Component | Type | Rule |
+|---|---|---|
+| `id` | `String` | Not empty. Only letters, digits and `_`. |
+| `name` | `String` | Not empty. The name that the user sees. |
+| `type` | `LocationType` | Not null. |
+
+### `PathSegment` (record)
+
+| Component | Type | Rule |
+|---|---|---|
+| `fromId` | `String` | The id of the start location of this segment. |
+| `toId` | `String` | The id of the end location of this segment. |
+| `distanceM` | `double` | Greater than 0. Meters. |
+| `crossingDelayS` | `double` | 0 or more. Seconds. |
+| `note` | `String` | Not null. An empty string means no note. |
+
+Methods:
+
+- `travelTimeSeconds(double speedMps)` returns `distanceM / speedMps + crossingDelayS`.
+- `reversed()` returns a new segment with `fromId` and `toId` swapped. The other
+  components do not change.
+
+The record does not check its rules. `CsvLoader` checks the rules before it creates a
+segment. `RouteFinder` checks the speed.
+
+### `CampusGraph` (class)
+
+Storage:
+
+- A `LinkedHashMap<String, Location>` from id to location.
+- A `LinkedHashMap<String, List<PathSegment>>` from id to the outgoing segments.
+- `LinkedHashMap` keeps the insertion order. The CLI lists locations in a stable order.
+
+Methods:
+
+| Method | Behavior |
+|---|---|
+| `addLocation(Location location)` | Adds the location with an empty list of segments. If the id already exists, throws `IllegalArgumentException`. |
+| `addSegment(PathSegment segment)` | Adds the segment to the list of `segment.fromId()` only. If `fromId` or `toId` is not a known id, throws `IllegalArgumentException`. |
+| `containsLocation(String id)` | Returns `true` if the id exists. |
+| `getLocation(String id)` | Returns `Optional<Location>`. The optional is empty if the id does not exist. |
+| `getNeighbors(String id)` | Returns the `List<PathSegment>` of outgoing segments. A location with no segments returns an empty list. If the id does not exist, throws `IllegalArgumentException`. |
+| `getLocations()` | Returns a `Collection<Location>` in insertion order. |
+
+### Tests (`PathSegmentTest`, `CampusGraphTest`)
+
+- `travelTimeSeconds(1.4)` for 140 m and 0 s returns 100.0.
+- `travelTimeSeconds(1.4)` for 140 m and 90 s returns 190.0.
+- `reversed()` swaps the ids and keeps the distance, the delay and the note.
+- `addSegment` adds the segment to the start location only.
+- `addSegment` with an unknown id throws `IllegalArgumentException`.
+- `getNeighbors` for a location with no segments returns an empty list.
+
+## Changes
+
+- 2026-12-03: The scope is smaller for a five-minute walkthrough. The `lat` and `lon`
+  components are removed from `Location`. `travelTimeSeconds` no longer checks the
+  speed, because `RouteFinder` checks it. `getNeighbors` and `getLocations` no longer
+  must return unmodifiable collections. The test list is shorter.
