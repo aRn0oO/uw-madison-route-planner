@@ -2,6 +2,7 @@
 // Source: docs/design-routing.md, sections "Test graph" and "Tests".
 // These tests do not include an implementation of the search.
 // Updated on 2026-12-04 after a goldfish test: a time limit and an unknown-id test.
+// Updated on 2026-12-04: a test for a null graph (mean-review item 12).
 package routeplanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -117,6 +118,11 @@ class RouteFinderTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> finder.findFastest("NOWHERE", "NOWHERE"));
+    }
+
+    @Test
+    void nullGraphThrows() {
+        assertThrows(NullPointerException.class, () -> new RouteFinder(null, DEFAULT_SPEED));
     }
 
     @Test

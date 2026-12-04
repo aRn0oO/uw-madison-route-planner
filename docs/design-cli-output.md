@@ -109,7 +109,9 @@ Rules:
 - After the last stop, one empty line follows. The last line is
   `Total: <distance> m, <time>`. The distance is `Route.totalDistanceM()`, rounded. The
   time is `formatTime(Route.totalTimeS())`. The program does not add up rounded segment
-  values.
+  values. So the rounded times on the segment lines can differ from the total by 1 or 2
+  seconds. For example, the demo route has segment lines that add up to 213 s, but the
+  total is 3 min 34 s, which is 214 s.
 - The program rounds a distance or a delay with `Math.round`, so `x.5` rounds up.
 - `formatTime` first rounds the seconds with `Math.round`. A time under 60 s has the
   format `<s> s`. A time of 60 s or more has the format `<m> min <s> s`.
@@ -129,7 +131,7 @@ still show a stack trace.
 | Case | Message |
 |---|---|
 | Not exactly two arguments | `Usage: java -jar target/route-planner.jar <start> <end>` |
-| An unknown location | `Unknown location: "<argument>"`, then `Locations:`, then one line for each location in file order: two spaces, the id, two spaces and the name. The program does not pad the ids. `<argument>` is the argument exactly as the user gave it, before the program removes spaces. If both arguments are unknown, the message names only the start argument. |
+| An unknown location | `Unknown location: "<argument>"`, then `Locations:`, then one line for each location in file order: two spaces, the id, two spaces and the name. The program does not pad the ids. `<argument>` is the argument exactly as the user gave it, before the program removes spaces. If both arguments are unknown, the program prints one `Unknown location` line for each argument, first the start argument and then the end argument. |
 | No route exists | `No walking route found from <start name> to <end name>.` |
 | A data file is missing or has no read permission (`FileSystemException`) | `Cannot read <file path>`. The path is `FileSystemException.getFile()`, for example `data/locations.csv`. |
 | Another `IOException` | `Cannot read the data files in <data folder>: <exception message>`. The data folder is `dataDir` as `run` got it, for example `data`. |
@@ -153,6 +155,8 @@ temporary `data` folder. It calls `run` with output streams that the test can re
 - `S D` returns 1 and prints the no-route message. Standard output is empty.
 - `S NOWHERE` returns 1. Standard error has 9 lines: the two header lines and one line for
   each of the 7 locations. The first location line is `  S  Start`.
+- `NOWHERE ELSEWHERE` returns 1. Standard error has 10 lines: one `Unknown location` line
+  for each argument, `Locations:` and the 7 location lines. Standard output is empty.
 - One argument returns 1 and prints the usage line.
 - A missing `locations.csv` returns 1. Standard error is exactly `Cannot read ` and the
   path `dataDir.resolve("locations.csv")`.
@@ -187,3 +191,6 @@ temporary `data` folder. It calls `run` with output streams that the test can re
   spec now says that the unknown-location message uses the argument as the user gave it,
   that the wait check comes before rounding, that errors use `println`, which method
   removes spaces, and what the missing-file test checks.
+- 2026-12-04: Mean-review items 9 and 14. If both arguments are unknown, the error now
+  names both. The spec now explains that the segment lines can differ from the total by 1
+  or 2 seconds, because each line is rounded separately.

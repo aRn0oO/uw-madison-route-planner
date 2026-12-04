@@ -24,6 +24,10 @@ In this example, the route is 13 m longer than the shortest route. However, it i
 because it avoids a long wait at the Johnson St crossing at Orchard St. The crossing delays
 are estimates, so the real time saved can be different.
 
+Each line rounds its own time to whole seconds, and the total is rounded once. So the
+lines can add up to 1 or 2 seconds more or less than the total. In this example, the lines
+add up to 3 min 33 s.
+
 ## Status
 
 The program is complete. The campus data covers a small area around the Computer Sciences
@@ -33,6 +37,10 @@ building.
   points, so a real walk can be a few meters longer.
 - **The crossing delays are estimates.** Each row with a delay has `ESTIMATE` in its note.
   Only a measurement on site can verify a delay.
+- The demo detour depends on two of these estimates. It assumes an average wait of 75 s at
+  the Johnson St signal at Orchard St and 15 s at the Johnson St signal at Charter St. A
+  standard traffic model with public data gives about 35 s for each signal. With equal
+  waits, the demo has no detour. Timing the two signals on site can settle this.
 
 ## Requirements
 
