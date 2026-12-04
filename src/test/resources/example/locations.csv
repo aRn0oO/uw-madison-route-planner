@@ -1,0 +1,8 @@
+id,name,type
+S,Start,building
+A,Corner A,intersection
+B,Corner B,intersection
+C,Corner C,intersection
+T,Target,building
+U,Beyond Target,building
+D,Disconnected,building
