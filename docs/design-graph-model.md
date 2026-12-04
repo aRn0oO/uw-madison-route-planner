@@ -1,6 +1,6 @@
 # Design: Graph model
 
-Status: approved design, not built yet.
+Status: built.
 Depends on: nothing. Build this feature first.
 
 ## Problem
