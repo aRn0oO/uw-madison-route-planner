@@ -28,6 +28,11 @@ public final class RoutePlannerApp {
     private RoutePlannerApp() {
     }
 
+    /**
+     * Runs the program and exits with status 1 if an error occurs.
+     *
+     * @param args the start and the end, each a location id or a location name
+     */
     public static void main(String[] args) {
         int status = run(args, DATA_DIR, System.out, System.err);
         if (status != 0) {

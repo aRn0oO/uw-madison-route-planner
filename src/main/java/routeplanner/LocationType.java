@@ -4,6 +4,8 @@ package routeplanner;
 
 /** The kind of a campus location. */
 public enum LocationType {
+    /** A campus building, such as Computer Sciences. */
     BUILDING,
+    /** A street corner or a path junction where routes meet. */
     INTERSECTION
 }
