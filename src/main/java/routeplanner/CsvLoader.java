@@ -38,6 +38,9 @@ public final class CsvLoader {
     /**
      * Builds a graph from the two CSV files.
      *
+     * @param locationsFile the path of {@code locations.csv}
+     * @param pathsFile     the path of {@code paths.csv}
+     * @return a graph with every location and every segment from the two files
      * @throws IOException              if a file does not exist or cannot be read
      * @throws IllegalArgumentException if a file is not UTF-8, has a wrong header or has a bad row
      */

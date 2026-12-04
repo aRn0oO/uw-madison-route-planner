@@ -43,6 +43,9 @@ public class RouteFinder {
      *   <li>If no route exists, the result is Optional.empty().</li>
      * </ul>
      *
+     * @param startId the id of the start location
+     * @param endId   the id of the end location
+     * @return the fastest route, or {@code Optional.empty()} if no route exists
      * @throws IllegalArgumentException if startId or endId is not in the graph
      */
     public Optional<Route> findFastest(String startId, String endId) {

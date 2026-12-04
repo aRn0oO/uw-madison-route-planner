@@ -30,6 +30,11 @@ public record PathSegment(
     /**
      * Checks the values.
      *
+     * @param fromId         the id of the start location of this segment
+     * @param toId           the id of the end location of this segment
+     * @param distanceM      the walking distance in meters
+     * @param crossingDelayS the average wait at a crossing in seconds, or 0 for no crossing
+     * @param note           free text; an empty string means no note
      * @throws NullPointerException     if fromId, toId or note is null
      * @throws IllegalArgumentException if distanceM is not a finite number greater than 0,
      *                                  or crossingDelayS is not a finite number of 0 or more
@@ -58,7 +63,11 @@ public record PathSegment(
         return distanceM / speedMps + crossingDelayS;
     }
 
-    /** Returns a new segment in the opposite direction with the same values. */
+    /**
+     * Returns a new segment in the opposite direction with the same values.
+     *
+     * @return a segment with {@code fromId} and {@code toId} swapped
+     */
     public PathSegment reversed() {
         return new PathSegment(toId, fromId, distanceM, crossingDelayS, note);
     }

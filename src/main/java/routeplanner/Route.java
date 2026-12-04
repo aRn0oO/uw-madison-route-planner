@@ -22,12 +22,24 @@ public record Route(
         double totalDistanceM,
         double totalTimeS) {
 
-    /** Stores a copy of the segments, so a later change to the caller's list has no effect. */
+    /**
+     * Stores a copy of the segments, so a later change to the caller's list has no effect.
+     *
+     * @param startId        the id of the start location
+     * @param endId          the id of the end location
+     * @param segments       the segments in order from the start to the end
+     * @param totalDistanceM the sum of distanceM for all segments
+     * @param totalTimeS     the sum of travelTimeSeconds(speed) for all segments
+     */
     public Route {
         segments = List.copyOf(segments);
     }
 
-    /** Returns startId, then the toId of each segment. */
+    /**
+     * Returns the ids of the stops on the route.
+     *
+     * @return startId, then the toId of each segment
+     */
     public List<String> stopIds() {
         List<String> stops = new ArrayList<>();
         stops.add(startId);
