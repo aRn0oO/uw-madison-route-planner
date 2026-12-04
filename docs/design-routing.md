@@ -129,10 +129,23 @@ last column exists.
 | S | D | 1.4 | none | none | none | The search crashes or loops when the end is unreachable. The result must be `Optional.empty()`. |
 | S | S | 1.4 | S | 0 | 0 | The search mishandles a start that equals the end. |
 
+For each route, the test also checks these points:
+
+- `startId` and `endId` are correct.
+- Each segment starts where the previous segment ends.
+- Each segment exists in the graph.
+- `totalDistanceM` and `totalTimeS` equal the sums over the segments.
+
 Other tests:
 
-- An unknown id throws `IllegalArgumentException`.
-- A speed of 0 throws `IllegalArgumentException`.
+- An unknown start id or end id throws `IllegalArgumentException`.
+- A speed of 0 or a negative speed throws `IllegalArgumentException`.
+
+`RouteTest`:
+
+- `stopIds()` of a route with no segments returns only the start id.
+- `stopIds()` returns the start id, then the end id of each segment.
+- A later change to the list that the caller gave does not change the route.
 
 ### Hand trace for S to T at 1.4 m/s
 
@@ -163,3 +176,6 @@ This goal is not part of version 1. Start it only after all routing tests pass.
   `MinPriorityQueue` and `QueueKind` move to a stretch goal. `RouteFinder` has one
   constructor. The test cases T to S and S to T at 0.5 m/s are removed. Each remaining
   case names the bug that it catches.
+- 2026-12-03: Added the route checks for each test case, a negative-speed test and
+  `RouteTest`. `Route` stores a copy of its segment list. Claude wrote the `RouteFinder`
+  constructor. The search and the path reconstruction are still the owner's work.
