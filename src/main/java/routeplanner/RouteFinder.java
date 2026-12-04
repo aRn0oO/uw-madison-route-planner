@@ -68,7 +68,7 @@ public class RouteFinder {
             QueueEntry current = queue.remove();
             String id = current.id();
 
-            // A faster route to this location may already have been queued.
+            // Skip this old queue entry if a faster time to the same location was found.
             if (current.seconds() > bestTimes.get(id)) {
                 continue;
             }
