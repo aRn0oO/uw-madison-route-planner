@@ -17,8 +17,8 @@ The campus is a weighted, directed graph. The graph uses an adjacency list.
 - An edge is a `PathSegment`. A segment is one walkable part of a path in one direction.
 - Each node has a `String` id. The graph uses `String` ids as keys in a `HashMap`. The
   graph does not use integer indexes.
-- A segment stores measured values only: the distance in meters and the crossing delay in
-  seconds. The segment does not store a time.
+- A segment stores two ids, a note and two measured values: the distance in meters and
+  the crossing delay in seconds. The segment does not store a time.
 - The edge weight is the travel time in seconds. The search calculates the weight for a
   given walking speed:
   `travel time = distance_m / walkingSpeed + crossing_delay_s`.
@@ -51,6 +51,9 @@ The campus is a weighted, directed graph. The graph uses an adjacency list.
 
 - Java 17 or later. The model uses Java records.
 - Maven with JUnit 5. `mvn test` runs all tests.
+- `pom.xml` sets `maven.compiler.release` to `17` and `finalName` to `route-planner`. The
+  jar manifest names the main class `routeplanner.RoutePlannerApp`. So `mvn package`
+  creates `target/route-planner.jar`, and `java -jar` can run it.
 - One package: `routeplanner`.
 - Main source files go in `src/main/java/routeplanner/`.
 - Test source files go in `src/test/java/routeplanner/`.
@@ -59,8 +62,10 @@ The campus is a weighted, directed graph. The graph uses an adjacency list.
 
 ### Ownership
 
-The project owner implements the `CampusGraph` methods as CS 400 practice. Claude writes
-the records `Location` and `PathSegment`, the enum `LocationType` and the tests.
+The project owner implements `CampusGraph` as CS 400 practice. Claude wrote the class
+skeleton: the class and the method signatures. The owner wrote the fields and the method
+bodies. Claude writes the records `Location` and `PathSegment`, the enum `LocationType`
+and the tests.
 
 ### `LocationType` (enum)
 
@@ -68,11 +73,16 @@ Two values: `BUILDING` and `INTERSECTION`.
 
 ### `Location` (record)
 
+The order of the rows in each record table is the order of the record components.
+
 | Component | Type | Rule |
 |---|---|---|
-| `id` | `String` | Not empty. Only letters, digits and `_`. |
+| `id` | `String` | Not empty. Only the ASCII letters `A`–`Z` and `a`–`z`, the digits `0`–`9` and `_`. |
 | `name` | `String` | Not empty. The name that the user sees. |
 | `type` | `LocationType` | Not null. |
+
+The record does not check its rules. `CsvLoader` checks the rules before it creates a
+location.
 
 ### `PathSegment` (record)
 
@@ -109,8 +119,16 @@ Methods:
 | `addSegment(PathSegment segment)` | Adds the segment to the list of `segment.fromId()` only. If `fromId` or `toId` is not a known id, throws `IllegalArgumentException`. |
 | `containsLocation(String id)` | Returns `true` if the id exists. |
 | `getLocation(String id)` | Returns `Optional<Location>`. The optional is empty if the id does not exist. |
-| `getNeighbors(String id)` | Returns the `List<PathSegment>` of outgoing segments. A location with no segments returns an empty list. If the id does not exist, throws `IllegalArgumentException`. |
-| `getLocations()` | Returns a `Collection<Location>` in insertion order. |
+| `getNeighbors(String id)` | Returns a copy of the `List<PathSegment>` of outgoing segments. A location with no segments returns an empty list. If the id does not exist, throws `IllegalArgumentException`. |
+| `getLocations()` | Returns a copy of the locations as a `Collection<Location>`, in insertion order. |
+
+The `addSegment` method checks only the two ids. `CsvLoader` checks the other rules of a
+segment.
+
+`getNeighbors` and `getLocations` return an unmodifiable copy, made with `List.copyOf`.
+So `getLocations` returns a `List` at run time. A later change to the graph does not change
+a copy that a caller already has, and a caller cannot change the graph through the copy.
+This rule replaces the 2026-12-03 entry in Changes.
 
 ### Tests (`PathSegmentTest`, `CampusGraphTest`)
 
@@ -124,7 +142,9 @@ Methods:
   location.
 - `addSegment` keeps the segments of one location in insertion order. Two segments
   between the same two locations are both kept.
-- A segment and its `reversed()` segment create both directions.
+- After `addSegment(segment)` and `addSegment(segment.reversed())`, `getNeighbors` of
+  the start location returns only the segment. `getNeighbors` of the end location returns
+  only the reversed segment.
 - A rejected `addSegment` call does not change the graph.
 - `containsLocation` and `getLocation` work for a known id and an unknown id. The id
   match is case-sensitive.
@@ -139,3 +159,10 @@ Methods:
   must return unmodifiable collections. The test list is shorter.
 - 2026-12-03: Added tests for the remaining CampusGraph methods and for edge cases:
   duplicate ids, insertion order, parallel segments, rejected segments and unknown ids.
+- 2026-12-04: Fixes after a goldfish test. The spec now says that `Location` does not
+  check its rules, that `addSegment` checks only the ids, and that `getNeighbors` and
+  `getLocations` return copies. The spec now names the `pom.xml` settings and who wrote
+  each part of `CampusGraph`. The test for both directions now says what it checks. A
+  second goldfish test asked for exact rules, so the copies are now unmodifiable copies
+  from `List.copyOf`, ids use only ASCII letters, and the table order is the component
+  order.
