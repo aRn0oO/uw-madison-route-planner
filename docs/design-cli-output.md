@@ -96,21 +96,31 @@ status 1. The program never prints a stack trace.
 | Not exactly two arguments | `Usage: java -jar target/route-planner.jar <start> <end>` |
 | An unknown location | `Unknown location: "<argument>"`, then `Locations:`, then one line for each location: `  <id>  <name>` |
 | No route exists | `No walking route found from <start name> to <end name>.` |
-| A data file is missing | `Cannot read <file path>` |
-| A bad data row | The message from the `IllegalArgumentException` of `CsvLoader` |
+| A data file is missing or has no read permission (`FileSystemException`) | `Cannot read <file path>` |
+| Another `IOException` | `Cannot read the data files in <data folder>: <exception message>` |
+| A data problem: a bad row, a wrong header or a file that is not UTF-8 | The message from the `IllegalArgumentException` of `CsvLoader`. It starts with the file name. |
 
 ### Tests (`RoutePlannerAppTest`)
+
+`formatTime`:
 
 - `formatTime(59.4)` returns `59 s`.
 - `formatTime(59.6)` returns `1 min 0 s`.
 - `formatTime(258.57)` returns `4 min 19 s`.
 - `formatTime(0)` returns `0 s`.
 
-Check the rest of the CLI by hand. Run these commands on the campus data:
+`run`: each test copies the example graph from `src/test/resources/example/` to a
+temporary `data` folder. It calls `run` with output streams that the test can read.
 
-- A route with a crossing.
-- A route with a start that equals the end.
-- An unknown location.
+- `"corner a" C` returns 0 and prints exactly the format above, with `+ wait 45 s` and the
+  note. Standard error is empty.
+- `S start` returns 0 and prints one stop and `Total: 0 m, 0 s`.
+- `S D` returns 1 and prints the no-route message.
+- `S NOWHERE` returns 1 and lists all 7 locations.
+- One argument returns 1 and prints the usage line.
+- A missing `locations.csv` returns 1 and prints `Cannot read` with its path.
+- A bad row returns 1 and prints `paths.csv:2: unknown location id "BASCOMM"`.
+- A `paths.csv` in Windows-1252 returns 1 and prints the UTF-8 message with the file name.
 
 ## Changes
 
@@ -123,3 +133,8 @@ Check the rest of the CLI by hand. Run these commands on the campus data:
   `run(args, dataDir, out, err)` that returns the exit status. The data folder is a
   parameter, so a check by hand can use other data. `main` always passes `data`. Added a
   test for `formatTime(0)`, because the output for the same start and end uses it.
+- 2026-12-04: Fixes after a mean-review. Before, an `IOException` that was not a
+  `FileSystemException` printed only its message, for example `Cannot read Input length = 1`
+  for a file that was not UTF-8. The loader now reports that case itself with the file name,
+  and other `IOException`s name the data folder. Automated tests now cover `run`, so the
+  checks by hand are no longer needed.
