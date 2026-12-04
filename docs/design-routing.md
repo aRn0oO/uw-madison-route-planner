@@ -134,12 +134,17 @@ does not skip old entries. In this search, the skip only saves work. The S to U 
 catches a missing skip only in a search that changes something when an entry leaves the
 queue.
 
+Each test in `RouteFinderTest` has a time limit of 5 seconds:
+`@Timeout(value = 5, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)`
+on the class. The test runs in a separate thread, so a search that never ends fails the
+test, and the build does not hang.
+
 | From | To | Speed (m/s) | Expected stops | Distance (m) | Time (s) | Bug that the test catches |
 |---|---|---|---|---|---|---|
 | S | T | 1.4 | S, B, C, T | 350 | 250 | The search stops when T first gets a time, or it uses distance as the weight. |
 | S | T | 0.8 | S, A, C, T | 308 | 430 | The speed does not reach the weight. |
-| S | U | 1.4 | S, B, C, T, U | 420 | 300 | The search treats the old entry T(290) as a new entry. That entry leaves the queue after T(250) and before U(300). For example, a search that records the segment for a node when its entry leaves the queue then records A to T. The route becomes S, A, T, U. The S to T case cannot catch this bug, because that search stops at T(250), before T(290) leaves the queue. |
-| S | D | 1.4 | none | none | none | The search crashes or returns a route when the end is unreachable. The result must be `Optional.empty()`. The test has no time limit, so a search that never ends makes the test hang instead of fail. |
+| S | U | 1.4 | S, B, C, T, U | 420 | 300 | The search mishandles the old entry T(290). That entry leaves the queue after T(250) and before U(300). Two bugs fail this case. First, the search stops at the old entry (`break`) instead of skipping it (`continue`), so it finds no route to U. Second, the search treats the old entry as a new entry. For example, a search that records the segment for a node when its entry leaves the queue then records A to T, and the route becomes S, A, T, U. The S to T case cannot catch these bugs, because that search stops at T(250), before T(290) leaves the queue. |
+| S | D | 1.4 | none | none | none | The search crashes, returns a route or never ends when the end is unreachable. The result must be `Optional.empty()`. |
 | S | S | 1.4 | S | 0 | 0 | The search mishandles a start that equals the end. |
 
 For each route, the test also checks these points:
@@ -153,6 +158,9 @@ For each route, the test also checks these points:
 Other tests:
 
 - An unknown start id or end id throws `IllegalArgumentException`.
+- An unknown id throws `IllegalArgumentException` even if the start id equals the end id.
+  This test catches a search that checks for the same start and end before it checks the
+  ids.
 - A speed of 0 or a negative speed throws `IllegalArgumentException`.
 
 Tests on small graphs that the test builds in code, with locations S and T, at 1.4 m/s:
@@ -213,3 +221,7 @@ This goal is not part of version 1. Start it only after all routing tests pass.
   new text for the S to U case was wrong. The case now names the bug that it really
   catches. The spec now says that the S to D test has no time limit, and where
   `totalTimeS` can come from.
+- 2026-12-04: Added a time limit of 5 seconds to every routing test, so the S to D case
+  now catches a search that never ends. Added a test for an unknown id when the start id
+  equals the end id. The S to U case now also names the most likely bug that it catches:
+  `break` instead of `continue` for an old entry. `findFastest` did not change.
