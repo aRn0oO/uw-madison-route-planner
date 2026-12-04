@@ -2,7 +2,7 @@
 
 Project: UW–Madison Campus Walking Route Planner
 
-This transcript excerpt was assembled from the visible conversation in message order. Per-message timestamps were unavailable. The initial request and response are reproduced below. The later compiler review is quoted in part and identified as pasted Claude Code output.
+This transcript excerpt was assembled from the visible conversation in message order. Per-message timestamps were unavailable. The initial request and response are reproduced below.
 
 ## User — Initial implementation request
 
