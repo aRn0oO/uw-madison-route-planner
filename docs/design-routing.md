@@ -40,9 +40,9 @@ locations. A shorter route is not always faster, because a crossing can add a wa
 
 This rule is the most important rule in this spec.
 
-- The project owner writes the Dijkstra search and the path reconstruction in
-  `RouteFinder`. Claude must not write, complete or paste code for these parts.
-  Claude can review the owner's code, explain bugs and give hints.
+- ChatGPT generated the Dijkstra search and the path reconstruction in `RouteFinder`.
+  The project owner added this code to the project. Claude must not write, complete or
+  paste code for these parts. Claude can review this code, explain bugs and give hints.
 - Claude writes `Route` and the tests.
 
 ### `Route` (record)
@@ -230,3 +230,7 @@ This goal is not part of version 1. Start it only after all routing tests pass.
 - 2026-12-04: Mean-review item 12. The constructor now rejects a `null` graph.
   `PathSegment` now rejects a weight of 0 or less, see `docs/design-graph-model.md`.
   `findFastest` did not change.
+- 2026-12-04: Correction of the ownership. ChatGPT generated the search and the path
+  reconstruction in `findFastest`. The earlier entries in this list and commit `abfcbaf`
+  say that the owner wrote this code. That statement is wrong. `findFastest` did not
+  change.
