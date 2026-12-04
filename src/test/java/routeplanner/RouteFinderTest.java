@@ -106,7 +106,47 @@ class RouteFinderTest {
         assertThrows(IllegalArgumentException.class, () -> new RouteFinder(graph, -1.4));
     }
 
+    // --- small graphs built in code (added after mean-review) ---
+
+    /**
+     * Bug: the route uses the first segment between two locations, or the path reconstruction
+     * stores only the previous location. Two segments connect S and T. The shorter one is added
+     * first, but its crossing makes it slower: 140 m + 90 s = 190 s. The longer one has no
+     * crossing: 210 m = 150 s.
+     */
+    @Test
+    void parallelSegmentsUseFasterSegment() {
+        CampusGraph twoWays = graphWithStartAndTarget();
+        PathSegment shortWithCrossing = new PathSegment("S", "T", 140, 90, "short, with crossing");
+        PathSegment longWithoutCrossing = new PathSegment("S", "T", 210, 0, "long, no crossing");
+        twoWays.addSegment(shortWithCrossing);
+        twoWays.addSegment(longWithoutCrossing);
+
+        Route route = new RouteFinder(twoWays, DEFAULT_SPEED).findFastest("S", "T").orElseThrow();
+
+        assertEquals(List.of(longWithoutCrossing), route.segments());
+        assertEquals(150, route.totalTimeS(), TOLERANCE);
+    }
+
+    /** Bug: the search walks a one-way segment in the wrong direction. */
+    @Test
+    void oneWaySegmentIsNotUsedBackwards() {
+        CampusGraph oneWay = graphWithStartAndTarget();
+        oneWay.addSegment(new PathSegment("S", "T", 140, 0, "one way"));
+        RouteFinder finder = new RouteFinder(oneWay, DEFAULT_SPEED);
+
+        assertTrue(finder.findFastest("S", "T").isPresent());
+        assertEquals(Optional.empty(), finder.findFastest("T", "S"));
+    }
+
     // --- helpers ---
+
+    private static CampusGraph graphWithStartAndTarget() {
+        CampusGraph small = new CampusGraph();
+        small.addLocation(new Location("S", "Start", LocationType.BUILDING));
+        small.addLocation(new Location("T", "Target", LocationType.BUILDING));
+        return small;
+    }
 
     private RouteFinder finder(double speed) {
         return new RouteFinder(graph, speed);
