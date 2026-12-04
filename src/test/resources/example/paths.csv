@@ -1,0 +1,8 @@
+from_id,to_id,distance_m,crossing_delay_s,bidirectional,note
+S,A,140,0,true,
+A,T,140,90,true,busy street crossing
+A,C,70,45,true,small crossing
+S,B,112,0,true,
+B,C,140,0,true,
+C,T,98,0,true,
+T,U,70,0,true,
