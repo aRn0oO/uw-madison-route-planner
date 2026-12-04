@@ -1,14 +1,19 @@
 from_id,to_id,distance_m,crossing_delay_s,bidirectional,note
-COMP_SCI,DAYTON_ORCHARD,60,0,true,ESTIMATE
-UNION_SOUTH,DAYTON_RANDALL,50,0,true,ESTIMATE
-UNION_SOUTH,JOHNSON_RANDALL,90,0,true,ESTIMATE
-DAYTON_RANDALL,DAYTON_ORCHARD,170,0,true,ESTIMATE - Dayton St sidewalk
-DAYTON_RANDALL,JOHNSON_RANDALL,140,0,true,ESTIMATE - Randall Ave sidewalk
-DAYTON_ORCHARD,JOHNSON_ORCHARD,140,0,true,ESTIMATE - Orchard St sidewalk
-JOHNSON_RANDALL,JOHNSON_ORCHARD,180,0,true,ESTIMATE - south side of Johnson St
-JOHNSON_RANDALL,ENGR_HALL,70,15,true,ESTIMATE - crosses Johnson St at Randall Ave
-JOHNSON_ORCHARD,ENGR_HALL,180,75,true,ESTIMATE - crosses Johnson St at Orchard St
-JOHNSON_ORCHARD,UNIV_ORCHARD,150,75,true,ESTIMATE - crosses Johnson St at Orchard St
-ENGR_HALL,UNIV_RANDALL,80,0,true,ESTIMATE
-UNIV_RANDALL,UNIV_ORCHARD,180,0,true,ESTIMATE - south side of University Ave
-UNIV_ORCHARD,DISCOVERY,50,45,true,ESTIMATE - crosses University Ave at Orchard St
+COMP_SCI,DAYTON_ORCHARD,64,0,true,main entrance on Dayton St
+COMP_SCI,DAYTON_CHARTER,81,0,true,main entrance on Dayton St
+UNION_SOUTH,DAYTON_RANDALL,73,0,true,Randall Ave entrance
+UNION_SOUTH,JOHNSON_RANDALL,125,0,true,Randall Ave entrance
+DAYTON_RANDALL,DAYTON_ORCHARD,135,0,true,north side of Dayton St
+DAYTON_ORCHARD,DAYTON_CHARTER,133,0,true,north side of Dayton St
+DAYTON_RANDALL,RANDALL_ENGR_DR,128,0,true,east side of Randall Ave
+RANDALL_ENGR_DR,JOHNSON_RANDALL,62,0,true,east side of Randall Ave
+DAYTON_ORCHARD,JOHNSON_ORCHARD,136,0,true,Orchard St pedestrian street
+DAYTON_CHARTER,JOHNSON_CHARTER,128,0,true,west side of Charter St
+JOHNSON_RANDALL,JOHNSON_ORCHARD,146,0,true,south side of Johnson St
+JOHNSON_ORCHARD,JOHNSON_CHARTER,132,0,true,south side of Johnson St
+RANDALL_ENGR_DR,ENGR_HALL,32,10,true,ESTIMATE delay - crosses Randall Ave at Engineering Dr - no signal
+JOHNSON_RANDALL,DISCOVERY,114,15,true,ESTIMATE delay - crosses Johnson St at Randall Ave - signal
+JOHNSON_ORCHARD,DISCOVERY,70,75,true,ESTIMATE delay - crosses Johnson St at Orchard St - signal
+JOHNSON_ORCHARD,MORGRIDGE_HALL,65,75,true,ESTIMATE delay - crosses Johnson St at Orchard St - signal
+JOHNSON_CHARTER,MORGRIDGE_HALL,69,15,true,ESTIMATE delay - crosses Johnson St at Charter St - signal
+DISCOVERY,MORGRIDGE_HALL,105,5,true,ESTIMATE delay - crosses Orchard St north of Johnson St - no signal
