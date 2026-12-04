@@ -1,11 +1,13 @@
 id,name,type
 COMP_SCI,Computer Sciences,building
+MORGRIDGE_HALL,Morgridge Hall,building
 UNION_SOUTH,Union South,building
 ENGR_HALL,Engineering Hall,building
 DISCOVERY,Discovery Building,building
 DAYTON_RANDALL,Dayton St & Randall Ave,intersection
 DAYTON_ORCHARD,Dayton St & Orchard St,intersection
+DAYTON_CHARTER,Dayton St & Charter St,intersection
+RANDALL_ENGR_DR,Randall Ave & Engineering Dr,intersection
 JOHNSON_RANDALL,Johnson St & Randall Ave,intersection
 JOHNSON_ORCHARD,Johnson St & Orchard St,intersection
-UNIV_RANDALL,University Ave & Randall Ave,intersection
-UNIV_ORCHARD,University Ave & Orchard St,intersection
+JOHNSON_CHARTER,Johnson St & Charter St,intersection
