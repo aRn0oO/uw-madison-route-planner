@@ -69,8 +69,8 @@ field is the note, and the note can contain commas. A row with 5 fields has an e
 |---|---|
 | `from_id` | An id from `locations.csv`. |
 | `to_id` | An id from `locations.csv`. |
-| `distance_m` | A decimal number greater than 0. The walking distance in meters. |
-| `crossing_delay_s` | A decimal number, 0 or more. The average wait at a crossing in seconds. Use `0` if the segment has no crossing. |
+| `distance_m` | A finite decimal number greater than 0. The walking distance in meters. |
+| `crossing_delay_s` | A finite decimal number, 0 or more. The average wait at a crossing in seconds. Use `0` if the segment has no crossing. |
 | `bidirectional` | `true` or `false`. The check ignores upper and lower case. |
 | `note` | Free text. Can be empty. |
 
@@ -117,14 +117,23 @@ Write the test files to a temporary directory with JUnit `@TempDir`.
 
 - Valid files load. A bidirectional row creates two segments. A row with
   `bidirectional=false` creates one segment.
+- The `type` and `bidirectional` checks ignore upper and lower case.
 - A note with a comma keeps the full text.
+- A row with 5 fields in `paths.csv` has an empty note.
+- The loader removes spaces around each field.
 - Each of these problems throws `IllegalArgumentException` with the correct file name
   and line number:
   - an unknown id
   - a distance of 0
   - a negative delay
-  - the wrong number of fields
-- A missing file throws `IOException`.
+  - the wrong number of fields in either file
+  - text in a number column
+  - `NaN` in a number column
+  - `bidirectional=yes`
+  - a duplicate location id
+  - an unknown type
+- Empty lines do not cause errors, but they count in the line numbers.
+- A missing locations file or paths file throws `IOException`.
 
 ## Changes
 
@@ -133,3 +142,6 @@ Write the test files to a temporary directory with JUnit `@TempDir`.
   all errors are removed. The `lat` and `lon` columns, the header check, `#` comment lines
   and the unique-name check are removed. The rule `from_id` not equal to `to_id` is
   removed. The data collection rules now give a target size.
+- 2026-12-03: Built `CsvLoader`. A number must also be finite, so the loader rejects
+  `NaN` and `Infinity`. Without this rule, a `NaN` delay passes the "0 or more" check.
+  The test list now describes the 19 tests that exist.
