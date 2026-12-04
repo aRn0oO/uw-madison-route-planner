@@ -120,6 +120,16 @@ Methods:
 - `addSegment` adds the segment to the start location only.
 - `addSegment` with an unknown id throws `IllegalArgumentException`.
 - `getNeighbors` for a location with no segments returns an empty list.
+- `addLocation` with a duplicate id throws `IllegalArgumentException` and keeps the first
+  location.
+- `addSegment` keeps the segments of one location in insertion order. Two segments
+  between the same two locations are both kept.
+- A segment and its `reversed()` segment create both directions.
+- A rejected `addSegment` call does not change the graph.
+- `containsLocation` and `getLocation` work for a known id and an unknown id. The id
+  match is case-sensitive.
+- `getNeighbors` for an unknown id throws `IllegalArgumentException`.
+- `getLocations` keeps the insertion order. An empty graph returns an empty collection.
 
 ## Changes
 
@@ -127,3 +137,5 @@ Methods:
   components are removed from `Location`. `travelTimeSeconds` no longer checks the
   speed, because `RouteFinder` checks it. `getNeighbors` and `getLocations` no longer
   must return unmodifiable collections. The test list is shorter.
+- 2026-12-03: Added tests for the remaining CampusGraph methods and for edge cases:
+  duplicate ids, insertion order, parallel segments, rejected segments and unknown ids.
