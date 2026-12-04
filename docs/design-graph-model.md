@@ -100,8 +100,17 @@ Methods:
 - `reversed()` returns a new segment with `fromId` and `toId` swapped. The other
   components do not change.
 
-The record does not check its rules. `CsvLoader` checks the rules before it creates a
-segment. `RouteFinder` checks the speed.
+The compact constructor checks the values, so a segment can never have a weight of 0 or
+less. Dijkstra's algorithm gives a wrong answer with no error if a weight is negative.
+
+- If `fromId`, `toId` or `note` is `null`, it throws `NullPointerException`.
+- If `distanceM` is not a finite number greater than 0, it throws
+  `IllegalArgumentException`.
+- If `crossingDelayS` is not a finite number of 0 or more, it throws
+  `IllegalArgumentException`.
+
+`CsvLoader` checks the same rules first, so that its messages can name the file and the
+line. `RouteFinder` checks the speed.
 
 ### `CampusGraph` (class)
 
@@ -135,6 +144,10 @@ This rule replaces the 2026-12-03 entry in Changes.
 - `travelTimeSeconds(1.4)` for 140 m and 0 s returns 100.0.
 - `travelTimeSeconds(1.4)` for 140 m and 90 s returns 190.0.
 - `reversed()` swaps the ids and keeps the distance, the delay and the note.
+- A distance of 0, -1, `NaN` or infinity throws `IllegalArgumentException`.
+- A delay of -0.5, `NaN` or infinity throws `IllegalArgumentException`.
+- A delay of 0 and a distance of 0.001 are valid.
+- A `null` id or note throws `NullPointerException`.
 - `addSegment` adds the segment to the start location only.
 - `addSegment` with an unknown id throws `IllegalArgumentException`.
 - `getNeighbors` for a location with no segments returns an empty list.
@@ -166,3 +179,7 @@ This rule replaces the 2026-12-03 entry in Changes.
   second goldfish test asked for exact rules, so the copies are now unmodifiable copies
   from `List.copyOf`, ids use only ASCII letters, and the table order is the component
   order.
+- 2026-12-04: Mean-review item 12. `PathSegment` now checks its values in a compact
+  constructor. Before, code that did not use `CsvLoader` could create a negative weight,
+  and the search then gave a wrong answer with no error. `Location` still does not check
+  its rules.

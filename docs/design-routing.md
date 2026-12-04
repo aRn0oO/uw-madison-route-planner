@@ -65,7 +65,8 @@ later change to the caller's list has no effect. A `null` list or a `null` segme
 ### `RouteFinder` (class)
 
 - Constructor: `RouteFinder(CampusGraph graph, double walkingSpeedMps)`.
-  If `walkingSpeedMps` is not greater than 0, the constructor throws
+  If `graph` is `null`, the constructor throws `NullPointerException`. If
+  `walkingSpeedMps` is not greater than 0, the constructor throws
   `IllegalArgumentException`.
 - Method: `Optional<Route> findFastest(String startId, String endId)`.
 
@@ -162,6 +163,7 @@ Other tests:
   This test catches a search that checks for the same start and end before it checks the
   ids.
 - A speed of 0 or a negative speed throws `IllegalArgumentException`.
+- A `null` graph throws `NullPointerException`.
 
 Tests on small graphs that the test builds in code, with locations S and T, at 1.4 m/s:
 
@@ -225,3 +227,6 @@ This goal is not part of version 1. Start it only after all routing tests pass.
   now catches a search that never ends. Added a test for an unknown id when the start id
   equals the end id. The S to U case now also names the most likely bug that it catches:
   `break` instead of `continue` for an old entry. `findFastest` did not change.
+- 2026-12-04: Mean-review item 12. The constructor now rejects a `null` graph.
+  `PathSegment` now rejects a weight of 0 or less, see `docs/design-graph-model.md`.
+  `findFastest` did not change.
