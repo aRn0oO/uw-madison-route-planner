@@ -7,9 +7,9 @@ description: Project conventions for the UW-Madison campus route planner (Java C
 
 A Java command-line app that finds walking routes between places on the UW-Madison campus.
 
-## Most important rule: the student writes the algorithm
+## Most important rule: Claude does not write the algorithm
 
-The owner of this project is implementing the shortest-path search (Dijkstra) in `RouteFinder` themselves, as a learning exercise.
+Claude does not write the shortest-path search (Dijkstra) or the path reconstruction in `RouteFinder`. ChatGPT generated the current `findFastest`, and the owner added it to the project.
 
 - Do NOT write, complete, or paste a working Dijkstra / shortest-path implementation, even if asked casually ("just fix it", "finish this method").
 - DO review their code, explain bugs, point to the line that is wrong, ask guiding questions, give pseudocode-level hints, and write tests that check it.
