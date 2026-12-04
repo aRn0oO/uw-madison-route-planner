@@ -44,7 +44,7 @@
         <version>3.5.2</version>
       </plugin>
       <plugin>
-        <!-- The main class comes from docs/design-cli-output.md. That class does not exist yet. -->
+        <!-- The main class comes from docs/design-cli-output.md. -->
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>
         <version>3.4.2</version>
