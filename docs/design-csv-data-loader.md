@@ -1,6 +1,6 @@
 # Design: CSV data and loader
 
-Status: approved design, not built yet.
+Status: built.
 Depends on: `docs/design-graph-model.md`.
 
 ## Problem

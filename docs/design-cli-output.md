@@ -1,6 +1,6 @@
 # Design: Command-line interface and output
 
-Status: approved design, not built yet.
+Status: built.
 Depends on: `docs/design-csv-data-loader.md` and `docs/design-routing.md`.
 
 ## Problem
@@ -104,6 +104,7 @@ status 1. The program never prints a stack trace.
 - `formatTime(59.4)` returns `59 s`.
 - `formatTime(59.6)` returns `1 min 0 s`.
 - `formatTime(258.57)` returns `4 min 19 s`.
+- `formatTime(0)` returns `0 s`.
 
 Check the rest of the CLI by hand. Run these commands on the campus data:
 
@@ -118,3 +119,7 @@ Check the rest of the CLI by hand. Run these commands on the campus data:
   walking speed is now a constant in `RoutePlannerApp`. Every error exits with status 1.
   An unknown location now lists all locations, because the loader no longer requires
   unique names. Automated tests now cover only `formatTime`.
+- 2026-12-04: Built `RoutePlannerApp`. `main` calls a package-private method
+  `run(args, dataDir, out, err)` that returns the exit status. The data folder is a
+  parameter, so a check by hand can use other data. `main` always passes `data`. Added a
+  test for `formatTime(0)`, because the output for the same start and end uses it.
