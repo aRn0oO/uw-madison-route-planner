@@ -139,7 +139,7 @@ The project owner collects the data for `data/`.
 `CampusDataTest` checks the real files in `data/`, so `mvn test` fails if an edit breaks them:
 
 - Every building can reach every other building.
-- The demo route from `COMP_SCI` to `ENGR_HALL` is longer than the shortest route, but
+- The demo route from `COMP_SCI` to `MORGRIDGE_HALL` is longer than the shortest route, but
   faster. The test finds the shortest route with `RouteFinder` at a speed of 1e-6 m/s. At
   that speed, the crossing delays do not change the choice. If the walkthrough uses
   another pair of locations, change the two constants at the top of the test.
@@ -194,3 +194,7 @@ Write the test files to a temporary directory with JUnit `@TempDir`.
   now be plain decimals, so `60f` and `1e3` are rejected. Ids must be unique ignoring case,
   because the CLI matches ids that way. `CampusDataTest` now checks the real data. The test
   list now describes the 31 loader tests that exist.
+- 2026-12-04: The campus data is checked against OpenStreetMap. The distances now come from
+  the map. Engineering Hall and the Discovery Building are now in the correct places. The
+  demo pair is now `COMP_SCI` to `MORGRIDGE_HALL`, because the old pair has no detour on
+  the real map.

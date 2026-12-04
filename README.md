@@ -6,30 +6,33 @@ walking time. This project uses the concepts from CS 400: weighted graphs, adjac
 priority queues and Dijkstra's algorithm.
 
 ```
-$ java -jar target/route-planner.jar COMP_SCI ENGR_HALL
-Route from Computer Sciences to Engineering Hall
+$ java -jar target/route-planner.jar COMP_SCI MORGRIDGE_HALL
+Route from Computer Sciences to Morgridge Hall
 
  1. Computer Sciences
-      walk 60 m (43 s) - ESTIMATE
- 2. Dayton St & Orchard St
-      walk 170 m (2 min 1 s) - ESTIMATE - Dayton St sidewalk
- 3. Dayton St & Randall Ave
-      walk 140 m (1 min 40 s) - ESTIMATE - Randall Ave sidewalk
- 4. Johnson St & Randall Ave
-      walk 70 m (50 s) + wait 15 s - ESTIMATE - crosses Johnson St at Randall Ave
- 5. Engineering Hall
+      walk 81 m (58 s) - main entrance on Dayton St
+ 2. Dayton St & Charter St
+      walk 128 m (1 min 31 s) - west side of Charter St
+ 3. Johnson St & Charter St
+      walk 69 m (49 s) + wait 15 s - ESTIMATE delay - crosses Johnson St at Charter St - signal
+ 4. Morgridge Hall
 
-Total: 440 m, 5 min 29 s
+Total: 278 m, 3 min 34 s
 ```
 
-In this example, the route is 60 m longer than the shortest route. However, it is 17 s faster,
-because it avoids a long wait at the Johnson St crossing at Orchard St.
+In this example, the route is 13 m longer than the shortest route. However, it is 51 s faster,
+because it avoids a long wait at the Johnson St crossing at Orchard St. The crossing delays
+are estimates, so the real time saved can be different.
 
 ## Status
 
-The program is complete. **The campus data is a draft.** Every distance and every crossing
-delay in `data/paths.csv` is an estimate, and each row has `ESTIMATE` in its note. The data
-covers a small area around the Computer Sciences building.
+The program is complete. The campus data covers a small area around the Computer Sciences
+building.
+
+- The distances come from OpenStreetMap. Each distance is a straight line between mapped
+  points, so a real walk can be a few meters longer.
+- **The crossing delays are estimates.** Each row with a delay has `ESTIMATE` in its note.
+  Only a measurement on site can verify a delay.
 
 ## Requirements
 
@@ -87,7 +90,7 @@ COMP_SCI,Computer Sciences,building
 
 ```
 from_id,to_id,distance_m,crossing_delay_s,bidirectional,note
-JOHNSON_RANDALL,ENGR_HALL,70,15,true,crosses Johnson St at Randall Ave
+JOHNSON_CHARTER,MORGRIDGE_HALL,69,15,true,crosses Johnson St at Charter St
 ```
 
 - Line 1 of each file must be the exact header.
@@ -105,3 +108,9 @@ JOHNSON_RANDALL,ENGR_HALL,70,15,true,crosses Johnson St at Randall Ave
 | `src/test/resources/example/` | A small test graph with a known fastest route |
 | `data/` | The campus data |
 | `docs/` | One design spec for each feature |
+
+## Map data
+
+The distances in `data/paths.csv` come from OpenStreetMap.
+Map data © OpenStreetMap contributors, available under the Open Database License (ODbL):
+<https://www.openstreetmap.org/copyright>.
