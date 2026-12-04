@@ -90,7 +90,7 @@ COMP_SCI,Computer Sciences,building
 
 ```
 from_id,to_id,distance_m,crossing_delay_s,bidirectional,note
-JOHNSON_CHARTER,MORGRIDGE_HALL,69,15,true,crosses Johnson St at Charter St
+JOHNSON_CHARTER,MORGRIDGE_HALL,69,15,true,ESTIMATE delay - crosses Johnson St at Charter St - signal
 ```
 
 - Line 1 of each file must be the exact header.
