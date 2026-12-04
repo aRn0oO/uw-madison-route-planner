@@ -64,7 +64,8 @@ The campus is a weighted, directed graph. The graph uses an adjacency list.
 
 The project owner implements `CampusGraph` as CS 400 practice. Claude wrote the class
 skeleton: the class and the method signatures. The owner wrote the fields and the method
-bodies. Claude writes the records `Location` and `PathSegment`, the enum `LocationType`
+bodies. At the owner's request, Claude wrote the Javadoc on 2026-12-04. The owner
+reviewed it. Claude writes the records `Location` and `PathSegment`, the enum `LocationType`
 and the tests.
 
 ### `LocationType` (enum)
@@ -183,3 +184,6 @@ This rule replaces the 2026-12-03 entry in Changes.
   constructor. Before, code that did not use `CsvLoader` could create a negative weight,
   and the search then gave a wrong answer with no error. `Location` still does not check
   its rules.
+- 2026-12-04: Mean-review item 10. `CampusGraph` now has Javadoc on the class and on each
+  public method, and the file ends with a newline. Claude wrote the Javadoc at the owner's
+  request. The code did not change.
