@@ -18,8 +18,10 @@ locations. A shorter route is not always faster, because a crossing can add a wa
 - `java.util.PriorityQueue` has no decrease-key operation. When the search finds a
   shorter time for a node, the search adds a new queue entry. When the search removes an
   old entry for a node that it already visited, the search skips that entry.
-- A previous-node map records how the search reached each node. The search uses this map
-  to rebuild the route.
+- For each node, the search records the segment that reached the node. The search
+  follows these segments back from the end to rebuild the route. A map from each node to
+  its previous node is not enough: two parallel segments can connect the same two nodes,
+  and the previous node does not tell which segment the route used.
 - `RouteFinder` returns a `Route` with the ordered segments and the two totals.
 
 ## Alternatives
@@ -51,9 +53,14 @@ This rule is the most important rule in this spec.
 | `endId` | `String` | The id of the end location. |
 | `segments` | `List<PathSegment>` | The segments in order from the start to the end. The `toId` of each segment equals the `fromId` of the next segment. |
 | `totalDistanceM` | `double` | The sum of `distanceM` for all segments. |
-| `totalTimeS` | `double` | The sum of `travelTimeSeconds(speed)` for all segments. |
+| `totalTimeS` | `double` | The sum of `travelTimeSeconds(speed)` for all segments. `RouteFinder` can add up the segments or use the time that the search found for the end. The two values are equal for a correct search, and the route checks in the tests compare them. |
 
 Method: `List<String> stopIds()` returns `startId`, then the `toId` of each segment.
+
+The compact constructor stores `List.copyOf(segments)`. So the list cannot change, and a
+later change to the caller's list has no effect. A `null` list or a `null` segment throws
+`NullPointerException`. The record does not check the chain of segments or the totals.
+`RouteFinder` must create a correct route.
 
 ### `RouteFinder` (class)
 
@@ -66,7 +73,7 @@ Behavior of `findFastest`:
 
 | Case | Result |
 |---|---|
-| `startId` or `endId` is not in the graph | Throws `IllegalArgumentException`. |
+| `startId` or `endId` is not in the graph | Throws `IllegalArgumentException`. This check comes first, so an unknown id throws even if `startId` equals `endId`. |
 | `startId` equals `endId` | A route with no segments, 0 m and 0 s. |
 | No route exists | `Optional.empty()`. |
 | Otherwise | The route with the lowest `totalTimeS`. |
@@ -84,7 +91,8 @@ Expected cost: O(E log E) time with this queue method. E is the number of segmen
 
 ### Test graph
 
-Put these files in `src/test/resources/example/`. The numbers are invented for practice.
+Put these files in `src/test/resources/example/`. The tests find the files on the
+class path with `getResource` and convert the URL to a `Path`. The numbers are invented for practice.
 They are not campus measurements.
 
 `locations.csv`:
@@ -121,18 +129,24 @@ B–C 100 s, C–T 70 s, T–U 50 s.
 Compare decimal values with a tolerance of 1e-6. Each case must fail if the bug in the
 last column exists.
 
+A search that compares the times before every change gets the correct route even if it
+does not skip old entries. In this search, the skip only saves work. The S to U case
+catches a missing skip only in a search that changes something when an entry leaves the
+queue.
+
 | From | To | Speed (m/s) | Expected stops | Distance (m) | Time (s) | Bug that the test catches |
 |---|---|---|---|---|---|---|
 | S | T | 1.4 | S, B, C, T | 350 | 250 | The search stops when T first gets a time, or it uses distance as the weight. |
 | S | T | 0.8 | S, A, C, T | 308 | 430 | The speed does not reach the weight. |
-| S | U | 1.4 | S, B, C, T, U | 420 | 300 | The search mishandles the old entry T(290). That entry leaves the queue before U(300). |
-| S | D | 1.4 | none | none | none | The search crashes or loops when the end is unreachable. The result must be `Optional.empty()`. |
+| S | U | 1.4 | S, B, C, T, U | 420 | 300 | The search treats the old entry T(290) as a new entry. That entry leaves the queue after T(250) and before U(300). For example, a search that records the segment for a node when its entry leaves the queue then records A to T. The route becomes S, A, T, U. The S to T case cannot catch this bug, because that search stops at T(250), before T(290) leaves the queue. |
+| S | D | 1.4 | none | none | none | The search crashes or returns a route when the end is unreachable. The result must be `Optional.empty()`. The test has no time limit, so a search that never ends makes the test hang instead of fail. |
 | S | S | 1.4 | S | 0 | 0 | The search mishandles a start that equals the end. |
 
 For each route, the test also checks these points:
 
 - `startId` and `endId` are correct.
-- Each segment starts where the previous segment ends.
+- The first segment starts at `startId`. Each other segment starts where the previous
+  segment ends. The `stopIds()` check makes sure that the last segment ends at `endId`.
 - Each segment exists in the graph.
 - `totalDistanceM` and `totalTimeS` equal the sums over the segments.
 
@@ -141,7 +155,7 @@ Other tests:
 - An unknown start id or end id throws `IllegalArgumentException`.
 - A speed of 0 or a negative speed throws `IllegalArgumentException`.
 
-Tests on small graphs that the test builds in code, with locations S and T:
+Tests on small graphs that the test builds in code, with locations S and T, at 1.4 m/s:
 
 - **Parallel segments.** Two segments connect S and T. The first one is 140 m with a
   90 s crossing (190 s). The second one is 210 m with no crossing (150 s). The route must
@@ -190,3 +204,12 @@ This goal is not part of version 1. Start it only after all routing tests pass.
   constructor. The search and the path reconstruction are still the owner's work.
 - 2026-12-04: Fixes after a mean-review. Added tests for parallel segments and a one-way
   segment. `findFastest` did not change.
+- 2026-12-04: Fixes after a goldfish test. The Technical Plan now says that the search
+  records the segment that reached each node, as the code does. Before, it said "previous
+  node", which loses the segment when two segments are parallel. The S to U case now names
+  the exact bug that it catches. The spec now describes the `Route` copy, the order of the
+  input checks, the check of the first segment, the speed of the in-code tests and how the
+  tests find the test graph. No code changed. A second goldfish test found that the first
+  new text for the S to U case was wrong. The case now names the bug that it really
+  catches. The spec now says that the S to D test has no time limit, and where
+  `totalTimeS` can come from.
