@@ -37,6 +37,10 @@ building.
   points, so a real walk can be a few meters longer.
 - **The crossing delays are estimates.** Each row with a delay has `ESTIMATE` in its note.
   Only a measurement on site can verify a delay.
+- The demo detour depends on two of these estimates. It assumes an average wait of 75 s at
+  the Johnson St signal at Orchard St and 15 s at the Johnson St signal at Charter St. A
+  standard traffic model with public data gives about 35 s for each signal. With equal
+  waits, the demo has no detour. Timing the two signals on site can settle this.
 
 ## Requirements
 
