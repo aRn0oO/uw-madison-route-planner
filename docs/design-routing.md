@@ -1,6 +1,6 @@
 # Design: Routing
 
-Status: approved design, not built yet.
+Status: built.
 Depends on: `docs/design-graph-model.md`. The tests also use `CsvLoader` from
 `docs/design-csv-data-loader.md`.
 
