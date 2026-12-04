@@ -24,6 +24,10 @@ In this example, the route is 13 m longer than the shortest route. However, it i
 because it avoids a long wait at the Johnson St crossing at Orchard St. The crossing delays
 are estimates, so the real time saved can be different.
 
+Each line rounds its own time to whole seconds, and the total is rounded once. So the
+lines can add up to 1 or 2 seconds more or less than the total. In this example, the lines
+add up to 3 min 33 s.
+
 ## Status
 
 The program is complete. The campus data covers a small area around the Computer Sciences
