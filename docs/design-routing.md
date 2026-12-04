@@ -141,6 +141,15 @@ Other tests:
 - An unknown start id or end id throws `IllegalArgumentException`.
 - A speed of 0 or a negative speed throws `IllegalArgumentException`.
 
+Tests on small graphs that the test builds in code, with locations S and T:
+
+- **Parallel segments.** Two segments connect S and T. The first one is 140 m with a
+  90 s crossing (190 s). The second one is 210 m with no crossing (150 s). The route must
+  use exactly the second segment, and the time must be 150 s. This test catches a search
+  that uses the first segment between two locations.
+- **One-way segment.** Only S → T exists. A route from S to T exists. A route from T to S
+  is `Optional.empty()`.
+
 `RouteTest`:
 
 - `stopIds()` of a route with no segments returns only the start id.
@@ -179,3 +188,5 @@ This goal is not part of version 1. Start it only after all routing tests pass.
 - 2026-12-03: Added the route checks for each test case, a negative-speed test and
   `RouteTest`. `Route` stores a copy of its segment list. Claude wrote the `RouteFinder`
   constructor. The search and the path reconstruction are still the owner's work.
+- 2026-12-04: Fixes after a mean-review. Added tests for parallel segments and a one-way
+  segment. `findFastest` did not change.

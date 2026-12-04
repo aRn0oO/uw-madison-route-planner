@@ -27,6 +27,11 @@ must name the file and the line number.
   dependencies outside JUnit.
 - **Quoted CSV fields.** Rejected. Only the note can contain a comma, and the note is the
   last column. See the parsing rules.
+- **Skip line 1 without a check.** Rejected after a review. If the header is missing, the
+  loader then drops the first data row without an error. A missing segment gives a wrong
+  route with no sign of a problem.
+- **`Double.parseDouble` alone for numbers.** Rejected after a review. It accepts typos such
+  as `60f` and forms such as `1e3`, `NaN` and `Infinity`.
 
 ## Detailed Implementation
 
@@ -37,8 +42,15 @@ the owner writes.
 
 ### General file rules
 
-- The encoding is UTF-8.
-- Line 1 is the header. The loader skips line 1 and does not check it.
+- The encoding is UTF-8. If a file is not valid UTF-8, the loader throws
+  `IllegalArgumentException` with the message
+  `<file name>: the file is not UTF-8 text. Save it again as "CSV UTF-8".`
+  This message has no line number.
+- Line 1 must be the exact header of the file. The loader first removes a UTF-8 byte order
+  mark (`U+FEFF`) at the start of line 1, because spreadsheet programs often add it. Then it
+  removes spaces at the start and the end. If the result is not the header, the error is
+  `<file name>:1: expected the header "<header>" but found "<line 1>"`. An empty file gets
+  the same error with `found ""`.
 - The loader ignores an empty line.
 - The loader removes spaces at the start and the end of each field.
 - Line numbers start at 1 and count every line, including the header and empty lines.
@@ -52,7 +64,7 @@ must not contain a comma.
 
 | Field | Rule |
 |---|---|
-| `id` | Not empty. Only letters, digits and `_`. Unique in the file. |
+| `id` | Not empty. Only letters, digits and `_`. Unique in the file. The check for unique ids ignores upper and lower case, because the CLI matches ids that way. So `S` and `s` cannot both exist. |
 | `name` | Not empty. |
 | `type` | `building` or `intersection`. The check ignores upper and lower case. |
 
@@ -69,8 +81,12 @@ field is the note, and the note can contain commas. A row with 5 fields has an e
 |---|---|
 | `from_id` | An id from `locations.csv`. |
 | `to_id` | An id from `locations.csv`. |
-| `distance_m` | A finite decimal number greater than 0. The walking distance in meters. |
-| `crossing_delay_s` | A finite decimal number, 0 or more. The average wait at a crossing in seconds. Use `0` if the segment has no crossing. |
+| `distance_m` | A plain decimal number greater than 0. The walking distance in meters. |
+| `crossing_delay_s` | A plain decimal number, 0 or more. The average wait at a crossing in seconds. Use `0` if the segment has no crossing. |
+
+A plain decimal number is an optional `+` or `-`, one or more digits, and an optional
+decimal point followed by one or more digits. Examples: `140`, `12.5`, `-5`. The loader
+rejects `60f`, `1e3`, `.5`, `NaN` and `Infinity`. The value must also be finite.
 | `bidirectional` | `true` or `false`. The check ignores upper and lower case. |
 | `note` | Free text. Can be empty. |
 
@@ -84,14 +100,20 @@ Example: `paths.csv:7: unknown location id "BASCOMM"`.
 
 The loader checks for these problems:
 
+- A file that is not UTF-8. See "General file rules".
+- A wrong or missing header on line 1.
 - The wrong number of fields.
+- An invalid location id or an empty name.
 - An unknown location id in `paths.csv`.
 - A distance of 0 or less.
 - A negative crossing delay.
-- A value that is not a valid number, type or `true`/`false`.
-- A duplicate location id. `CampusGraph.addLocation` throws an exception for this
-  problem. The loader catches it and throws a new exception with the file name and the
-  line number.
+- A value that is not a plain decimal number, a valid type or `true`/`false`.
+- A duplicate location id: `duplicate location id "S"`.
+- A location id that differs from an earlier id only in case:
+  `location id "s" differs from "S" only in upper and lower case`.
+
+The loader finds both kinds of duplicate ids itself, before it calls
+`CampusGraph.addLocation`.
 
 If a file does not exist or cannot be read, the loader throws `IOException`.
 
@@ -99,6 +121,8 @@ If a file does not exist or cannot be read, the loader throws `IOException`.
 
 - `static CampusGraph load(Path locationsFile, Path pathsFile) throws IOException`
 - The method reads `locationsFile` first and then `pathsFile`.
+- The package-private constants `LOCATIONS_HEADER` and `PATHS_HEADER` hold the two headers.
+  Tests use them.
 
 ### Collecting the campus data
 
@@ -110,6 +134,15 @@ The project owner collects the data for `data/`.
 - Measure distances with the measure tool of an online map. Round to the nearest meter.
 - Time a few waits at each crossing and use the average. Do not use the longest wait.
 - Use `type=intersection` for a corner or a path junction where routes meet.
+- Save the files as UTF-8. In a spreadsheet program, use the "CSV UTF-8" format.
+
+`CampusDataTest` checks the real files in `data/`, so `mvn test` fails if an edit breaks them:
+
+- Every building can reach every other building.
+- The demo route from `COMP_SCI` to `ENGR_HALL` is longer than the shortest route, but
+  faster. The test finds the shortest route with `RouteFinder` at a speed of 1e-6 m/s. At
+  that speed, the crossing delays do not change the choice. If the walkthrough uses
+  another pair of locations, change the two constants at the top of the test.
 
 ### Tests (`CsvLoaderTest`)
 
@@ -131,7 +164,17 @@ Write the test files to a temporary directory with JUnit `@TempDir`.
   - `NaN` in a number column
   - `bidirectional=yes`
   - a duplicate location id
+  - an id that differs from an earlier id only in case
+  - an invalid id and an empty name
   - an unknown type
+  - `60f` and `1e3` in a number column
+  - a negative distance
+  - a missing header in `paths.csv` and a wrong header in `locations.csv`, on line 1
+  - an empty file, on line 1
+- A header with a byte order mark is accepted.
+- Decimal numbers such as `140.5` are accepted.
+- A file in Windows-1252 throws `IllegalArgumentException` with the file name and the UTF-8
+  message.
 - Empty lines do not cause errors, but they count in the line numbers.
 - A missing locations file or paths file throws `IOException`.
 
@@ -145,3 +188,9 @@ Write the test files to a temporary directory with JUnit `@TempDir`.
 - 2026-12-03: Built `CsvLoader`. A number must also be finite, so the loader rejects
   `NaN` and `Infinity`. Without this rule, a `NaN` delay passes the "0 or more" check.
   The test list now describes the 19 tests that exist.
+- 2026-12-04: Fixes after a mean-review. The loader now checks the header on line 1 and
+  removes a byte order mark first. Before, a missing header dropped the first data row with
+  no error. A file that is not UTF-8 now gives a message with the file name. Numbers must
+  now be plain decimals, so `60f` and `1e3` are rejected. Ids must be unique ignoring case,
+  because the CLI matches ids that way. `CampusDataTest` now checks the real data. The test
+  list now describes the 31 loader tests that exist.
