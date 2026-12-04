@@ -6,3 +6,9 @@ target/
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Local demo script for the video
+demo-script.md
+
+# Local handoff note between sessions
+HANDOFF.md
